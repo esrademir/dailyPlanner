@@ -1,0 +1,186 @@
+﻿@{
+    ViewData["Title"] = "Takvim";
+}
+
+<section class="hero">
+    <div>
+        <p class="eyebrow">Minimal & Modern</p>
+        <h1>Günlük planlarını tek ekrandan yönet</h1>
+        <p class="lead">Ay/hafta/gün görünümü, görevler, hatırlatıcılar ve renkli etiketlerle lokal depolamada çalışan kişisel takvim.</p>
+        <div class="hero-actions">
+            <button class="btn btn-primary" id="btnToday">Bugün</button>
+            <button class="btn btn-outline-secondary" id="btnTheme">Tema değiştir</button>
+        </div>
+        <div class="stat-row">
+            <div class="stat-card">
+                <span class="stat-label">Sıradaki etkinlik</span>
+                <span class="stat-value" id="stat-next">-</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Haftalık yoğunluk</span>
+                <span class="stat-value" id="stat-week-load">-</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Tamamlanan görev</span>
+                <span class="stat-value" id="stat-done">-</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="layout">
+    <div class="card calendar-card">
+        <header class="card-header">
+            <div>
+                <p class="eyebrow mb-1">Takvim</p>
+                <h2 id="currentMonthLabel" class="mb-0">Ay</h2>
+                <p class="text-muted mb-0" id="currentDateLabel"></p>
+            </div>
+            <div class="calendar-controls">
+                <div class="btn-group me-2">
+                    <button class="btn btn-light" id="prevRange" aria-label="Önceki">&larr;</button>
+                    <button class="btn btn-light" id="nextRange" aria-label="Sonraki">&rarr;</button>
+                </div>
+                <div class="btn-group me-2" role="group">
+                    <button class="btn btn-outline-primary view-btn active" data-view="month">Ay</button>
+                    <button class="btn btn-outline-primary view-btn" data-view="week">Hafta</button>
+                    <button class="btn btn-outline-primary view-btn" data-view="day">Gün</button>
+                </div>
+            </div>
+        </header>
+        <div id="monthView" class="view-block">
+            <div class="calendar-grid" id="monthGrid"></div>
+        </div>
+        <div id="weekView" class="view-block d-none">
+            <div class="week-strip" id="weekStrip"></div>
+            <div class="timeline" id="weekTimeline"></div>
+        </div>
+        <div id="dayView" class="view-block d-none">
+            <div class="day-list" id="dayList"></div>
+        </div>
+    </div>
+
+    <div class="card side-card">
+        <div class="card-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow mb-1">Hızlı etkinlik</p>
+                    <h3 class="mb-0">Yeni ekle</h3>
+                </div>
+            </div>
+            <form id="eventForm" class="stacked-form">
+                <div class="row g-2">
+                    <div class="col-12">
+                        <label class="form-label">Başlık</label>
+                        <input class="form-control" name="title" placeholder="Örn: Sprint planlama" required />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Tarih</label>
+                        <input type="date" class="form-control" name="date" required />
+                    </div>
+                    <div class="col-3">
+                        <label class="form-label">Başlangıç</label>
+                        <select class="form-select time-select" id="startTime" name="startTime"></select>
+                    </div>
+                    <div class="col-3">
+                        <label class="form-label">Bitiş</label>
+                        <select class="form-select time-select" id="endTime" name="endTime"></select>
+                    </div>
+                    <div class="col-12">
+                        <div class="time-quick">
+                            <span class="muted small">Hızlı süre</span>
+                            <div class="chip-group" id="durationChips">
+                                <button type="button" class="chip" data-mins="30">30 dk</button>
+                                <button type="button" class="chip" data-mins="45">45 dk</button>
+                                <button type="button" class="chip" data-mins="60">60 dk</button>
+                                <button type="button" class="chip" data-mins="90">90 dk</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Kategori</label>
+                        <select class="form-select" name="category">
+                            <option value="work">İş</option>
+                            <option value="personal">Kişisel</option>
+                            <option value="school">Okul</option>
+                            <option value="health">Sağlık</option>
+                            <option value="special">Özel gün</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Hatırlatıcı</label>
+                        <select class="form-select" name="reminder">
+                            <option value="">Yok</option>
+                            <option value="5">5 dk önce</option>
+                            <option value="15">15 dk önce</option>
+                            <option value="30">30 dk önce</option>
+                            <option value="60">1 saat önce</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Not</label>
+                        <textarea class="form-control" rows="2" name="notes" placeholder="Detay ekle"></textarea>
+                    </div>
+                    <div class="col-12 d-flex justify-content-between align-items-center">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="allDay" id="allDayChk" />
+                            <label class="form-check-label" for="allDayChk">Tüm gün</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Ekle</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="card-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow mb-1">Görevler</p>
+                    <h3 class="mb-0">Günlük yapılacaklar</h3>
+                </div>
+            </div>
+            <form id="taskForm" class="stacked-form">
+                <div class="row g-2 align-items-end">
+                    <div class="col-7">
+                        <label class="form-label">Görev</label>
+                        <input class="form-control" name="title" placeholder="Örn: Raporu gönder" required />
+                    </div>
+                    <div class="col-3">
+                        <label class="form-label">Tarih</label>
+                        <input type="date" class="form-control" name="date" />
+                    </div>
+                    <div class="col-2">
+                        <button class="btn btn-outline-primary w-100" type="submit">Ekle</button>
+                    </div>
+                </div>
+            </form>
+            <div id="taskList" class="task-list"></div>
+        </div>
+
+        <div class="card-section compact">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow mb-1">Hatırlatıcılar</p>
+                    <h3 class="mb-0">Yaklaşanlar</h3>
+                </div>
+            </div>
+            <div id="reminderList" class="reminder-list"></div>
+        </div>
+    </div>
+</section>
+
+<section class="card day-card">
+    <header class="card-header">
+        <div>
+            <p class="eyebrow mb-1">Seçili gün</p>
+            <h3 class="mb-0" id="selectedDateLabel"></h3>
+        </div>
+        <div class="tag-row" id="dayTags"></div>
+    </header>
+    <div id="dayEvents" class="day-events"></div>
+</section>
+
+<div id="dayContextMenu" class="context-menu d-none">
+    <button type="button" data-action="add-event">Bu güne etkinlik ekle</button>
+    <button type="button" data-action="add-task">Bu güne görev ekle</button>
+</div>
